@@ -1,0 +1,94 @@
+
+#include <iostream>
+#include <limits>
+#include <random>
+#include <string>
+
+int main() {
+    std::random_device rd;
+    std::mt19937 generator(rd());
+    std::uniform_int_distribution<int> distribution(1, 100);
+
+    int bestScore = std::numeric_limits<int>::max();
+    bool playAgain = true;
+
+    std::cout << "===== NUMBER GUESSING GAME =====\n";
+
+    while (playAgain) {
+        const int secretNumber = distribution(generator);
+        int guess = 0;
+        int attempts = 0;
+
+        std::cout << "\nI have selected a number between 1 and 100.\n";
+
+        while (true) {
+            std::cout << "Enter your guess (1-100): ";
+
+            if (!(std::cin >> guess)) {
+                if (std::cin.eof()) {
+                    std::cout << "\nInput ended. Exiting game.\n";
+                    return 0;
+                }
+
+                std::cout << "Invalid input. Please enter a whole number.\n";
+                std::cin.clear();
+                std::cin.ignore(
+                    std::numeric_limits<std::streamsize>::max(), '\n'
+                );
+                continue;
+            }
+
+            if (guess < 1 || guess > 100) {
+                std::cout << "Out of range! Enter a number from 1 to 100.\n";
+                continue;
+            }
+
+            ++attempts;
+
+            if (guess < secretNumber) {
+                std::cout << "Too Low!\n";
+            }
+            else if (guess > secretNumber) {
+                std::cout << "Too High!\n";
+            }
+            else {
+                std::cout << "Correct! You guessed the number.\n";
+                std::cout << "Total attempts: " << attempts << '\n';
+
+                if (attempts < bestScore) {
+                    bestScore = attempts;
+                    std::cout << "New best score!\n";
+                }
+
+                std::cout << "Best score this session: "
+                          << bestScore << '\n';
+                break;
+            }
+        }
+
+        while (true) {
+            std::string answer;
+            std::cout << "Play again? (y/n): ";
+
+            if (!(std::cin >> answer)) {
+                std::cout << "\nInput ended. Exiting game.\n";
+                return 0;
+            }
+
+            if (answer == "y" || answer == "Y") {
+                playAgain = true;
+                break;
+            }
+
+            if (answer == "n" || answer == "N") {
+                playAgain = false;
+                break;
+            }
+
+            std::cout << "Please enter y or n.\n";
+        }
+    }
+
+    std::cout << "\nThanks for playing!\n";
+    return 0;
+}
